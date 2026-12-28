@@ -1,3 +1,5 @@
+# FORK, UPDATED FOR UNITY 7 (fixed deprecated APIs)
+
 <div align="center">
     <img src="Documentation~/Images/Banner.png" alt="Package Banner">
 </div>
