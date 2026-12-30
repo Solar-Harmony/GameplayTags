@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace BandoWare.GameplayTags
 {
-   internal class FileGameplayTagSource : IGameplayTagSource, IDeleteTagHandler
+   internal class FileGameplayTagSource(string filePath) : IGameplayTagSource, IDeleteTagHandler
    {
       private struct TagInFile
       {
@@ -18,17 +18,11 @@ namespace BandoWare.GameplayTags
       public static readonly string DirectoryPath = Path.GetFullPath(
          Path.Combine(Application.dataPath, "..", "ProjectSettings", "GameplayTags"));
 
-      public string Name { get; private set; }
-      public string FilePath { get; private set; }
+      public string Name { get; } = Path.GetFileName(filePath);
+      public string FilePath { get; } = filePath;
       public bool IsReadOnly => false;
 
       private JObject m_Root;
-
-      public FileGameplayTagSource(string filePath)
-      {
-         FilePath = filePath;
-         Name = Path.GetFileName(filePath);
-      }
 
       public bool TryLoad()
       {

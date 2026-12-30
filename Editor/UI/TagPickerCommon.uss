@@ -1,0 +1,403 @@
+.tag-picker-hidden {
+    display: none;
+}
+
+.tag-picker-template-root--stretch {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tag-field {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+
+.tag-field__label {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 33%;
+    min-width: 123px;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+
+.tag-field__input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: row;
+    align-items: center;
+}
+
+.tag-field__button {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    height: 20px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgba(0, 0, 0, 0.35);
+    border-right-color: rgba(0, 0, 0, 0.35);
+    border-top-color: rgba(0, 0, 0, 0.35);
+    border-bottom-color: rgba(0, 0, 0, 0.35);
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+    background-color: rgba(0, 0, 0, 0.12);
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tag-field__button:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.tag-container-field {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+
+.tag-container-field .tag-field__input {
+    align-items: flex-start;
+}
+
+.tag-container-field__buttons {
+    width: 90px;
+    flex-shrink: 0;
+    flex-direction: column;
+}
+
+.tag-container-field__button {
+    height: 20px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.tag-container-field__button--clear {
+    margin-bottom: 0;
+}
+
+.tag-container-field__box {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 20px;
+    margin-left: 4px;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgba(0, 0, 0, 0.35);
+    border-right-color: rgba(0, 0, 0, 0.35);
+    border-top-color: rgba(0, 0, 0, 0.35);
+    border-bottom-color: rgba(0, 0, 0, 0.35);
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+    background-color: rgba(0, 0, 0, 0.12);
+}
+
+.tag-container-field__empty {
+    opacity: 0.55;
+    min-height: 18px;
+    -unity-text-align: middle-left;
+}
+
+.tag-container-field__items {
+    flex-direction: column;
+}
+
+.tag-container-item {
+    flex-direction: row;
+    align-items: center;
+    min-height: 18px;
+    margin-bottom: 2px;
+}
+
+.tag-container-item__remove {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-text-align: middle-center;
+}
+
+.tag-container-item__remove:hover {
+    opacity: 1;
+}
+
+.tag-container-item__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-left: 2px;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.tag-container-item__name--invalid {
+    opacity: 0.5;
+}
+
+.tag-picker-root {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.tag-picker-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tag-picker-toolbar__button {
+    height: 20px;
+    margin-left: 2px;
+    margin-right: 2px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.tag-picker-toolbar__spacer {
+    flex-grow: 1;
+}
+
+.tag-picker-search {
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.tag-picker-tree-host {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tag-picker-tree {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.tag-picker-empty {
+    opacity: 0.55;
+    padding-left: 6px;
+    padding-top: 6px;
+}
+
+.tag-picker-row {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    flex-direction: row;
+    align-items: center;
+    min-height: 22px;
+    padding-right: 2px;
+}
+
+.tag-picker-row:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.tag-picker-row--selected {
+    background-color: rgba(61, 122, 230, 0.45);
+}
+
+.tag-picker-row--muted .tag-picker-row__name {
+    opacity: 0.55;
+}
+
+.tag-picker-row--single .tag-picker-row__toggle {
+    display: none;
+}
+
+.tag-picker-row__toggle {
+    margin-left: 0;
+    margin-right: 2px;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.tag-picker-row__name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin-left: 2px;
+    margin-right: 4px;
+    margin-top: 0;
+    margin-bottom: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-left;
+}
+
+.tag-picker-row__source {
+    width: 105px;
+    min-width: 105px;
+    flex-shrink: 0;
+    font-size: 10px;
+    opacity: 0.55;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -unity-text-align: middle-right;
+}
+
+.tag-picker-row__delete-area {
+    width: 18px;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.tag-picker-row__delete {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    opacity: 0.6;
+    -unity-text-align: middle-center;
+}
+
+.tag-picker-row__delete:hover {
+    opacity: 1;
+}
+
+.tag-picker-panel {
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    background-color: rgba(0, 0, 0, 0.18);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.tag-picker-panel__title {
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+
+.tag-picker-panel__field {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.tag-picker-panel__row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.tag-picker-panel__row-label {
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-width: 123px;
+    -unity-text-align: middle-left;
+}
+
+.tag-picker-panel__row-control {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.tag-picker-source-field {
+    flex-grow: 1;
+}
+
+.tag-picker-panel__error {
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.tag-picker-panel__buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+.tag-picker-panel__button {
+    margin-left: 4px;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}

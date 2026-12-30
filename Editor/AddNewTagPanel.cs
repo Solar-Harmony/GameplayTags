@@ -1,227 +1,151 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using UnityEditor;
-using UnityEngine;
+using System.Linq;
+using UnityEngine.UIElements;
 
 namespace BandoWare.GameplayTags.Editor
 {
-   internal class AddNewTagPanel
+   internal sealed class AddNewTagPanel
    {
-      private const int k_NewFileOptionIndex = 0;
+      private readonly VisualElement m_Host;
+      private readonly Action<string> m_OnTagAdded;
 
-      public event Action OnClose;
-      public event Action<GameplayTag> OnTagAdded;
-
-      private bool HasError => !string.IsNullOrEmpty(m_ValidationError);
-
-      private string m_NewTagName;
-      private string m_NewTagComment;
-      private string m_NewSourceFileName;
-      private string[] m_SourceFileNameOptions;
-      private FileGameplayTagSource[] m_SourceFileOptions;
-      private int m_SelectedSourceFileIndex;
-      private string m_ValidationError;
-
-      private GUIStyle m_PanelStyle;
-      private GUIStyle m_PanelTitleStyle;
-
-      public AddNewTagPanel()
+      public AddNewTagPanel(VisualElement host, Action<string> onTagAdded)
       {
-         m_PanelStyle = new GUIStyle(EditorStyles.toolbar)
-         {
-            fixedHeight = 0,
-            padding = new RectOffset(32, 32, 0, 0)
-         };
+         m_Host = host;
+         m_OnTagAdded = onTagAdded;
 
-         m_PanelTitleStyle = new GUIStyle(EditorStyles.boldLabel)
-         {
-            fontSize = 13,
-            alignment = TextAnchor.MiddleCenter,
-            margin = new RectOffset(0, 0, 4, 4)
-         };
-
-         List<string> sourceFileOptions = new() { "New File" };
-         List<FileGameplayTagSource> sourceFileList = new() { null };
-
-         foreach (FileGameplayTagSource source in FileGameplayTagSource.GetAllFileSources())
-         {
-            sourceFileOptions.Add(source.Name);
-            sourceFileList.Add(source);
-         }
-
-         m_SourceFileNameOptions = sourceFileOptions.ToArray();
-         m_SourceFileOptions = sourceFileList.ToArray();
-         m_SelectedSourceFileIndex = Mathf.Min(1, m_SourceFileNameOptions.Length - 1);
-
-         if (m_SelectedSourceFileIndex == k_NewFileOptionIndex)
-            m_NewSourceFileName = "DefaultGameplayTags.json";
-
-         m_NewTagName = string.Empty;
-         m_NewTagComment = string.Empty;
+         Build();
       }
 
-      public void OnGUI(Rect rect)
+      private void Build()
       {
-         GUILayout.BeginArea(rect, m_PanelStyle);
-         GUILayout.FlexibleSpace();
+         m_Host.Clear();
+         TemplateContainer panel = TagPickerUi.Clone("AddTagPanel.uxml");
+         m_Host.Add(panel);
 
-         GUILayout.Label("Add New Tag", m_PanelTitleStyle);
+         TextField nameField = panel.Q<TextField>("name-field");
+         TextField commentField = panel.Q<TextField>("comment-field");
+         TextField newFileNameField = panel.Q<TextField>("file-name-field");
+         VisualElement sourceFieldHost = panel.Q<VisualElement>("source-field-host");
+         HelpBox errorBox = panel.Q<HelpBox>("error-box");
+         Button addButton = panel.Q<Button>("add-button");
+         Button cancelButton = panel.Q<Button>("cancel-button");
 
-         EditorGUI.BeginChangeCheck();
+         newFileNameField.value = "DefaultGameplayTags.json";
 
-         float previousLabelWidth = EditorGUIUtility.labelWidth;
-         EditorGUIUtility.labelWidth = 90;
+         List<FileGameplayTagSource> files = FileGameplayTagSource.GetAllFileSources().ToList();
+         List<string> options = ["New File"];
+         foreach (FileGameplayTagSource file in files)
+            options.Add(file.Name);
 
-         m_NewTagName = EditorGUILayout.TextField("Name", m_NewTagName);
-         m_NewTagComment = EditorGUILayout.TextField("Comment", m_NewTagComment);
+         int defaultIndex = options.Count > 1 ? 1 : 0;
+         PopupField<string> sourceField = new(options, defaultIndex, null, null);
+         sourceField.AddToClassList("tag-picker-source-field");
+         sourceFieldHost.Add(sourceField);
 
-         GUILayout.BeginHorizontal();
+         newFileNameField.EnableInClassList("tag-picker-hidden", defaultIndex != 0);
 
-         m_SelectedSourceFileIndex = EditorGUILayout.Popup("Source File", m_SelectedSourceFileIndex, m_SourceFileNameOptions);
-
-         if (m_SelectedSourceFileIndex == k_NewFileOptionIndex)
-            m_NewSourceFileName = EditorGUILayout.TextField(GUIContent.none, m_NewSourceFileName);
-
-         GUILayout.EndHorizontal();
-
-         EditorGUIUtility.labelWidth = previousLabelWidth;
-
-         if (HasError)
-            EditorGUILayout.HelpBox(m_ValidationError, MessageType.Error);
-
-         GUILayout.Space(10);
-
-         GUILayout.BeginHorizontal();
-         GUILayout.FlexibleSpace();
-
-         if (GUILayout.Button("Add"))
+         sourceField.RegisterValueChangedCallback(evt =>
          {
-            ValidateFields();
+            int index = options.IndexOf(evt.newValue);
+            newFileNameField.EnableInClassList("tag-picker-hidden", index != 0);
+         });
 
-            if (!HasError)
+         cancelButton.clicked += () => m_Host.Clear();
+
+         addButton.clicked += () =>
+         {
+            TagPickerUi.SetPanelError(errorBox, null);
+
+            string tagName = nameField.value?.Trim() ?? string.Empty;
+            string comment = commentField.value;
+
+            if (!GameplayTagUtility.IsNameValid(tagName, out string validationError))
             {
-               try
+               TagPickerUi.SetPanelError(errorBox, validationError);
+               return;
+            }
+
+            int sourceIndex = options.IndexOf(sourceField.value);
+            FileGameplayTagSource source;
+
+            if (sourceIndex == 0)
+            {
+               string fileName = newFileNameField.value?.Trim() ?? string.Empty;
+               if (fileName.Length == 0)
                {
-                  FileGameplayTagSource source = GetOrCreateFileTagSource();
-                  source.AddTag(m_NewTagName, m_NewTagComment);
-
-                  GameplayTagManager.ReloadTags();
-
-                  GameplayTag addedTag = GameplayTagManager.RequestTag(m_NewTagName);
-
-                  if (!addedTag.IsValid)
-                  {
-                     Debug.LogError("Tag was added but could not be found after reloading.");
-                     return;
-                  }
-
-                  OnTagAdded?.Invoke(addedTag);
-               }
-               catch (Exception e)
-               {
-                  m_ValidationError = $"Failed to add tag: {e.Message}";
+                  TagPickerUi.SetPanelError(errorBox, "Source file name cannot be empty.");
+                  return;
                }
 
-               if (!HasError)
-                  OnClose?.Invoke();
+               string extension = Path.GetExtension(fileName);
+               if (!string.IsNullOrEmpty(extension) && !extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+               {
+                  TagPickerUi.SetPanelError(errorBox, "Invalid file extension. Must be .json or can be omitted.");
+                  return;
+               }
+
+               string filePath = Path.Combine(FileGameplayTagSource.DirectoryPath, fileName);
+               filePath = Path.GetFullPath(filePath);
+               filePath = Path.ChangeExtension(filePath, ".json");
+
+               if (File.Exists(filePath))
+               {
+                  TagPickerUi.SetPanelError(errorBox, "A source file with this name already exists.");
+                  return;
+               }
+
+               if (!Directory.Exists(Path.GetDirectoryName(filePath)))
+               {
+                  TagPickerUi.SetPanelError(errorBox, "The specified directory does not exist.");
+                  return;
+               }
+
+               if (!filePath.StartsWith(FileGameplayTagSource.DirectoryPath, StringComparison.OrdinalIgnoreCase))
+               {
+                  TagPickerUi.SetPanelError(errorBox, $"Source file must be created inside the '{FileGameplayTagSource.DirectoryPath}' directory.");
+                  return;
+               }
+
+               source = new FileGameplayTagSource(filePath);
+               if (!source.TryLoad())
+               {
+                  TagPickerUi.SetPanelError(errorBox, "Failed to create new source file.");
+                  return;
+               }
             }
-         }
-
-         if (GUILayout.Button("Cancel"))
-            OnClose?.Invoke();
-
-         GUILayout.FlexibleSpace();
-         GUILayout.EndHorizontal();
-
-         GUILayout.FlexibleSpace();
-         GUILayout.EndArea();
-      }
-
-      public float GetHeight()
-      {
-         if (HasError)
-            return 160;
-
-         return 140;
-      }
-
-      private FileGameplayTagSource GetOrCreateFileTagSource()
-      {
-         if (m_SelectedSourceFileIndex != k_NewFileOptionIndex)
-            return m_SourceFileOptions[m_SelectedSourceFileIndex];
-
-         string filePath = Path.Combine(FileGameplayTagSource.DirectoryPath, m_NewSourceFileName);
-         filePath = Path.GetFullPath(filePath);
-         filePath = Path.ChangeExtension(filePath, ".json");
-
-         FileGameplayTagSource newSource = new(filePath);
-
-         if (!newSource.TryLoad())
-            throw new Exception("Failed to create new source file.");
-
-         return newSource;
-      }
-
-      private void ValidateFields()
-      {
-         m_ValidationError = null;
-
-         if (!GameplayTagUtility.IsNameValid(m_NewTagName, out m_ValidationError))
-            return;
-
-         if (m_SelectedSourceFileIndex == k_NewFileOptionIndex)
-         {
-            if (m_NewSourceFileName.Length == 0)
+            else
             {
-               m_ValidationError = "Source file name cannot be empty.";
-               return;
+               source = files[sourceIndex - 1];
+               if (!File.Exists(source.FilePath))
+               {
+                  TagPickerUi.SetPanelError(errorBox, "The selected source file no longer exists.");
+                  return;
+               }
             }
 
-            string extension = Path.GetExtension(m_NewSourceFileName);
-            if (!string.IsNullOrEmpty(extension) && !extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+            try
             {
-               m_ValidationError = "Invalid file extension. Must be .json or can be omitted.";
-               return;
-            }
+               source.AddTag(tagName, comment);
+               GameplayTagManager.ReloadTags();
 
-            string filePath = Path.Combine(FileGameplayTagSource.DirectoryPath, m_NewSourceFileName);
-            filePath = Path.GetFullPath(filePath);
-            filePath = Path.ChangeExtension(filePath, ".json");
+               GameplayTag addedTag = GameplayTagManager.RequestTag(tagName, false);
+               if (!addedTag.IsValid)
+               {
+                  TagPickerUi.SetPanelError(errorBox, "Tag was added but could not be found after reloading.");
+                  return;
+               }
 
-            if (File.Exists(filePath))
-            {
-               m_ValidationError = "A source file with this name already exists.";
-               return;
+               m_Host.Clear();
+               m_OnTagAdded?.Invoke(tagName);
             }
-
-            if (!Directory.Exists(Path.GetDirectoryName(filePath)))
+            catch (Exception e)
             {
-               m_ValidationError = "The specified directory does not exist.";
-               return;
+               TagPickerUi.SetPanelError(errorBox, $"Failed to add tag: {e.Message}");
             }
-
-            if (!filePath.StartsWith(FileGameplayTagSource.DirectoryPath, StringComparison.OrdinalIgnoreCase))
-            {
-               m_ValidationError = $"Source file must be created inside the '{FileGameplayTagSource.DirectoryPath}' directory.";
-               return;
-            }
-         }
-         else
-         {
-            FileGameplayTagSource source = m_SourceFileOptions[m_SelectedSourceFileIndex];
-            if (source == null)
-            {
-               m_ValidationError = "Invalid source file selection.";
-               return;
-            }
-
-            if (!File.Exists(source.FilePath))
-            {
-               m_ValidationError = "The selected source file no longer exists.";
-               return;
-            }
-         }
+         };
       }
    }
 }

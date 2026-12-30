@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="tag-container-field unity-property-field unity-base-field">
+        <ui:Label name="label" class="tag-field__label unity-property-field__label unity-base-field__label" />
+        <ui:VisualElement name="input" class="tag-field__input unity-property-field__input unity-base-field__input">
+            <ui:VisualElement class="tag-container-field__buttons">
+                <ui:Button name="edit-button" text="Edit Tags..." class="tag-container-field__button" />
+                <ui:Button name="clear-button" text="Clear All" class="tag-container-field__button tag-container-field__button--clear" />
+            </ui:VisualElement>
+            <ui:VisualElement name="box" class="tag-container-field__box">
+                <ui:Label name="empty-label" text="No tags added." class="tag-container-field__empty" />
+                <ui:VisualElement name="items" class="tag-container-field__items" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

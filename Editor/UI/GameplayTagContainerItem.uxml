@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="tag-container-item">
+        <ui:Button name="remove" text="−" class="tag-container-item__remove" />
+        <ui:Label name="name" class="tag-container-item__name" />
+    </ui:VisualElement>
+</ui:UXML>

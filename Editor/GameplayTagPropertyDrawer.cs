@@ -1,54 +1,57 @@
-using System.Reflection;
 using UnityEditor;
-using UnityEditor.IMGUI.Controls;
-using UnityEngine;
+using UnityEditor.UIElements;
+using UnityEngine.UIElements;
 
 namespace BandoWare.GameplayTags.Editor
 {
    [CustomPropertyDrawer(typeof(GameplayTag))]
    public class GameplayTagPropertyDrawer : PropertyDrawer
    {
-      private static GUIContent s_TempContent = new();
-
-      public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+      public override VisualElement CreatePropertyGUI(SerializedProperty property)
       {
-         label = EditorGUI.BeginProperty(position, label, property);
-         position = EditorGUI.PrefixLabel(position, label);
+         TagFilterAttribute tagFilter = TagPickerUi.GetTagFilter(fieldInfo);
+         SerializedProperty nameProperty = property.FindPropertyRelative(TagPickerUi.TagNameProperty);
+         TemplateContainer root = TagPickerUi.CreateRoot("GameplayTagField.uxml");
+         root.Q<Label>("label").text = property.displayName;
+         Button button = root.Q<Button>("tag-button");
 
-         int oldIndentLevel = EditorGUI.indentLevel;
-         EditorGUI.indentLevel = 0;
-
-         SerializedProperty nameProperty = property.FindPropertyRelative("m_Name");
-         GameplayTag tag = GameplayTagManager.RequestTag(nameProperty.stringValue);
-
-         if (!tag.IsValid)
+         void Refresh()
          {
-            s_TempContent.text = $"Invalid Tag: {nameProperty.stringValue}";
-            s_TempContent.tooltip = "The tag is not valid. It may have been deleted or renamed.";
-         }
-         else if (tag != GameplayTag.None)
-         {
-            s_TempContent.text = tag.Name;
-            s_TempContent.tooltip = tag.Description;
-         }
-         else
-         {
-            s_TempContent.text = "Select...";
-            s_TempContent.tooltip = "No tag selected.";
-         }
-
-         if (EditorGUI.DropdownButton(position, s_TempContent, FocusType.Keyboard))
-         {
-            TagFilterAttribute tagFilter = fieldInfo?.GetCustomAttribute<TagFilterAttribute>();
-            GameplayTagTreeView tagTreeView = new(new TreeViewState<int>(), property, static () =>
+            if (nameProperty.hasMultipleDifferentValues)
             {
-               EditorWindow.GetWindow<PopupWindow>().Close();
-            }, tagFilter);
-            tagTreeView.ShowPopupWindow(position, 280f);
+               button.text = "Multiple Values";
+               button.tooltip = "Tags have different values.";
+               return;
+            }
+
+            GameplayTag tag = GameplayTagManager.RequestTag(nameProperty.stringValue, false);
+
+            if (!tag.IsValid)
+            {
+               button.text = $"Invalid Tag: {nameProperty.stringValue}";
+               button.tooltip = "The tag is not valid. It may have been deleted or renamed.";
+            }
+            else if (tag != GameplayTag.None)
+            {
+               button.text = tag.Name;
+               button.tooltip = tag.Description;
+            }
+            else
+            {
+               button.text = "Select...";
+               button.tooltip = "No tag selected.";
+            }
          }
 
-         EditorGUI.indentLevel = oldIndentLevel;
-         EditorGUI.EndProperty();
+         Refresh();
+         root.TrackPropertyValue(property, _ => Refresh());
+
+         button.clicked += () =>
+         {
+            TagPickerUi.ShowPopup(button, TagPickerPopupContent.ForTag(property, tagFilter, Refresh));
+         };
+
+         return root;
       }
    }
 }

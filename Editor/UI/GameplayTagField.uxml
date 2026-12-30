@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="tag-field unity-property-field unity-base-field">
+        <ui:Label name="label" class="tag-field__label unity-property-field__label unity-base-field__label" />
+        <ui:VisualElement name="input" class="tag-field__input unity-property-field__input unity-base-field__input">
+            <ui:Button name="tag-button" class="tag-field__button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

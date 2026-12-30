@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="tag-picker-root tag-picker-template-root--stretch">
+        <ui:VisualElement class="tag-picker-toolbar">
+            <ui:Button name="expand-all" text="Expand All" class="tag-picker-toolbar__button" />
+            <ui:Button name="collapse-all" text="Collapse All" class="tag-picker-toolbar__button" />
+            <ui:Button name="clear-all" text="Clear All" class="tag-picker-toolbar__button" />
+            <ui:Button name="reset" text="Reset" class="tag-picker-toolbar__button" />
+            <ui:VisualElement class="tag-picker-toolbar__spacer" />
+            <ui:Button name="add" text="+" class="tag-picker-toolbar__button" />
+        </ui:VisualElement>
+        <uie:ToolbarSearchField name="search-field" class="tag-picker-search" />
+        <ui:VisualElement name="panel-host" class="tag-picker-panel-host" />
+        <ui:VisualElement name="tree-host" class="tag-picker-tree-host" />
+        <ui:Label name="empty-label" text="No tags match." class="tag-picker-empty" />
+    </ui:VisualElement>
+</ui:UXML>

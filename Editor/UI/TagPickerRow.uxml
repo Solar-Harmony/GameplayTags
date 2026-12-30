@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement name="row" class="tag-picker-row">
+        <ui:Toggle name="toggle" class="tag-picker-row__toggle" />
+        <ui:Label name="name" class="tag-picker-row__name" />
+        <ui:Label name="source" class="tag-picker-row__source" />
+        <ui:VisualElement class="tag-picker-row__delete-area">
+            <ui:Button name="delete" text="−" class="tag-picker-row__delete" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

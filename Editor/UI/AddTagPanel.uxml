@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="tag-picker-panel">
+        <ui:Label text="Add New Tag" class="tag-picker-panel__title" />
+        <ui:TextField name="name-field" label="Name" class="tag-picker-panel__field" />
+        <ui:TextField name="comment-field" label="Comment" class="tag-picker-panel__field" />
+        <ui:VisualElement class="tag-picker-panel__row">
+            <ui:Label text="Source File" class="tag-picker-panel__row-label" />
+            <ui:VisualElement name="source-field-host" class="tag-picker-panel__row-control" />
+        </ui:VisualElement>
+        <ui:TextField name="file-name-field" label="File Name" class="tag-picker-panel__field" />
+        <ui:HelpBox name="error-box" message-type="Error" class="tag-picker-panel__error tag-picker-hidden" />
+        <ui:VisualElement class="tag-picker-panel__buttons">
+            <ui:Button name="add-button" text="Add" class="tag-picker-panel__button" />
+            <ui:Button name="cancel-button" text="Cancel" class="tag-picker-panel__button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
