@@ -39,11 +39,9 @@ namespace BandoWare.GameplayTags
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
       public readonly string Label => Definition.Label;
 
-      /// <inheritdoc cref="GameplayTagDefinition.HierarchyLevel" />
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
       public readonly int HierarchyLevel => Definition.HierarchyLevel;
 
-      /// <inheritdoc cref="GameplayTagDefinition.Description" />
       public readonly string Description => Definition.Description;
 
       /// <summary>
@@ -62,7 +60,6 @@ namespace BandoWare.GameplayTags
          }
       }
 
-      /// <inheritdoc cref="GameplayTagDefinition.Flags" />
       public readonly GameplayTagFlags Flags => Definition.Flags;
 
       public readonly string Name
@@ -87,14 +84,12 @@ namespace BandoWare.GameplayTags
          m_Name = m_Definition.TagName;
       }
 
-      /// <inheritdoc cref="GameplayTagDefinition.IsChildOf(GameplayTag)"/>/>
       public readonly bool IsParentOf(in GameplayTag tag)
       {
          ValidateIsNotNone();
          return Definition.IsParentOf(tag);
       }
 
-      /// <inheritdoc cref="GameplayTagDefinition.IsChildOf(GameplayTag)"/>/>
       public readonly bool IsChildOf(in GameplayTag parentTag)
       {
          ValidateIsNotNone();

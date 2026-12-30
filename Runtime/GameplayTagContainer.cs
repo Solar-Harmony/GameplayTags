@@ -54,15 +54,8 @@ namespace BandoWare.GameplayTags
 
    public interface IReadOnlyGameplayTagContainer : IEnumerable<GameplayTag>
    {
-      /// <summary>
-      /// Gets a value indicating whether this container is empty.
-      /// </summary>
       public bool IsEmpty { get; }
 
-      /// <summary>
-      /// Gets the count of explicit tags in this container.
-      /// Explicit tags are the tags that have been directly added to this container.
-      /// </summary>
       public int ExplicitTagCount { get; }
 
       /// <summary>
@@ -73,83 +66,31 @@ namespace BandoWare.GameplayTags
       /// </summary>
       public int TagCount { get; }
 
-      /// <summary>
-      /// Gets the indeces of tags in this container.
-      /// </summary>
       public GameplayTagContainerIndices Indices { get; }
 
-      /// <summary>
-      /// Gets an enumerator for all tags in this container.
-      /// </summary>
-      /// <returns>An enumerator for all tags in this container.</returns>
       public GameplayTagEnumerator GetTags();
 
-      /// <summary>
-      /// Gets an enumerator for the explicit tags in this container.
-      /// </summary>
-      /// <returns>An enumerator for the explicit tags in this container.</returns>
       public GameplayTagEnumerator GetExplicitTags();
 
-      /// <summary>
-      /// Gets the parent tags of a tag in this container.
-      /// </summary>
-      /// <param name="tag">The tag to get the parent tags of.</param>
-      /// <param name="parentTags">The list to populate with the parent tags.</param>
       public void GetParentTags(GameplayTag tag, List<GameplayTag> parentTags);
 
-      /// <summary>
-      /// Gets the child tags of a tag in this container.
-      /// </summary>
-      /// <param name="tag">The tag to get the child tags of.</param>
-      /// <param name="childTags">The list to populate with the child tags.</param>
       public void GetChildTags(GameplayTag tag, List<GameplayTag> childTags);
 
-      /// <summary>
-      /// Gets the explicit parent tags of a tag in this container.
-      /// </summary>
-      /// <param name="tag">The tag to get the explicit parent tags of.</param>
-      ///<param name = "parentTags" > The list to populate with the explicit parent tags.</param>
       public void GetExplicitParentTags(GameplayTag tag, List<GameplayTag> parentTags);
 
-      /// <summary>
-      /// Gets the explicit child tags of a tag in this container.
-      /// </summary>
-      /// <param name="tag"></param>
-      /// <param name="childTags"></param>
       public void GetExplicitChildTags(GameplayTag tag, List<GameplayTag> childTags);
    }
 
    public interface IGameplayTagContainer : IReadOnlyGameplayTagContainer
    {
-      /// <summary>
-      /// Adds a tag to this container.
-      /// </summary>
-      /// <param name="gameplayTag">The tag to add.</param>
       public void AddTag(GameplayTag gameplayTag);
 
-      /// <summary>
-      /// Removes a tag from this container.
-      /// </summary>
-      /// <param name="gameplayTag">The tag to remove.</param>
       public void RemoveTag(GameplayTag gameplayTag);
 
-      /// <summary>
-      /// Adds tags from another container to this container.
-      /// </summary>
-      /// <typeparam name="T">The type of the other container.</typeparam>
-      /// <param name="other">The other container.</param>
       public void AddTags<T>(in T other) where T : IReadOnlyGameplayTagContainer;
 
-      /// <summary>
-      /// Removes tags from this container that are present in another container.
-      /// </summary>
-      /// <typeparam name="T">The type of the other container.</typeparam>
-      /// <param name="other">The other container.</param>
       public void RemoveTags<T>(in T other) where T : IReadOnlyGameplayTagContainer;
 
-      /// <summary>
-      /// Clears all tags from this container.
-      /// </summary>
       public void Clear();
    }
 
@@ -160,16 +101,12 @@ namespace BandoWare.GameplayTags
    {
       public static GameplayTagContainer Empty { get; } = new();
 
-      /// <inheritdoc />
       public bool IsEmpty => m_Indices.IsEmpty;
 
-      /// <inheritdoc />
       public int ExplicitTagCount => m_Indices.ExplicitTagCount;
 
-      /// <inheritdoc />
       public int TagCount => m_Indices.TagCount;
 
-      /// <inheritdoc />
       public GameplayTagContainerIndices Indices => m_Indices;
 
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
@@ -180,23 +117,14 @@ namespace BandoWare.GameplayTags
 
       private GameplayTagContainerIndices m_Indices = new();
 
-      /// <summary>
-      /// Default constructor.
-      /// </summary>
       public GameplayTagContainer()
       { }
 
-      /// <summary>
-      /// Initializes a new instance of the <see cref="GameplayTagContainer"/> class by copying tags from another container.
-      /// </summary>
       public GameplayTagContainer(IReadOnlyGameplayTagContainer other)
       {
          Copy(this, other);
       }
 
-      /// <summary>
-      /// Creates a clone of this container.
-      /// </summary>
       public GameplayTagContainer Clone()
       {
          GameplayTagContainer clone = new();
@@ -205,11 +133,6 @@ namespace BandoWare.GameplayTags
          return clone;
       }
 
-      /// <summary>
-      /// Copies tags from one container to another.
-      /// </summary>
-      /// <param name="dest">The destination container.</param>
-      /// <param name="src">The source container.</param>
       public static void Copy<T>(GameplayTagContainer dest, in T src) where T : IReadOnlyGameplayTagContainer
       {
          if (src.IsEmpty)
@@ -219,14 +142,6 @@ namespace BandoWare.GameplayTags
          src.Indices.CopyTo(dest.m_Indices);
       }
 
-      /// <summary>
-      /// Creates a container that is the intersection of two other containers.
-      /// </summary>
-      /// <typeparam name="T">The type of the first container.</typeparam>
-      /// <typeparam name="U">The type of the second container.</typeparam>
-      /// <param name="lhs">The first container.</param>
-      /// <param name="rhs">The second container.</param>
-      /// <returns>A new <see cref="GameplayTagContainer"/> that contains the intersection of the two containers.</returns>
       public static GameplayTagContainer Intersection<T, U>(in T lhs, in U rhs) where T : IReadOnlyGameplayTagContainer where U : IReadOnlyGameplayTagContainer
       {
          GameplayTagContainer intersection = new();
@@ -245,13 +160,6 @@ namespace BandoWare.GameplayTags
          output.AddIntersection(lhs, rhs);
       }
 
-      /// <summary>
-      /// Adds the intersection of two containers to this container.
-      /// </summary>
-      /// <typeparam name="T">The type of the first container.</typeparam>
-      /// <typeparam name="U">The type of the second container.</typeparam>
-      /// <param name="lhs">The first container.</param>
-      /// <param name="rhs">The second container.</param>
       internal void AddIntersection<T, U>(in T lhs, in U rhs) where T : IReadOnlyGameplayTagContainer where U : IReadOnlyGameplayTagContainer
       {
          static void OrderedListIntersection(List<int> a, List<int> b, List<int> dst)
@@ -288,14 +196,6 @@ namespace BandoWare.GameplayTags
          OrderedListIntersection(lhs.Indices.Implicit, rhs.Indices.Implicit, m_Indices.Implicit);
       }
 
-      /// <summary>
-      /// Creates a container that is the union of two other containers.
-      /// </summary>
-      /// <typeparam name="T">The type of the first container.</typeparam>
-      /// <typeparam name="U">The type of the second container.</typeparam>
-      /// <param name="lhs">The first container.</param>
-      /// <param name="rhs">The second container.</param>
-      /// <returns>A new <see cref="GameplayTagContainer"/> that contains the union of the two containers.</returns>
       public static GameplayTagContainer Union<T, U>(in T lhs, in U rhs) where T : IReadOnlyGameplayTagContainer where U : IReadOnlyGameplayTagContainer
       {
          static void OrderedListUnion(List<int> a, List<int> b, List<int> dst)
@@ -350,12 +250,6 @@ namespace BandoWare.GameplayTags
          return union;
       }
 
-      /// <summary>
-      /// Compares the explicit tags between this instance and another <see cref="IReadOnlyGameplayTagContainer"/> instance.
-      /// It populates the lists of added and removed tags based on the comparison.
-      /// </summary>
-      /// <typeparam name="T">Type that implements <see cref="IReadOnlyGameplayTagContainer"/>.</typeparam>
-      /// <param name="other">The other tag container to compare against.</param>
       /// <param name="added">The list that will be populated with tags that are in this container but not in the other.</param>
       /// <param name="removed">The list that will be populated with tags that are in the other container but not in this one.</param>
       public void GetDiffExplicitTags<T>(T other, List<GameplayTag> added, List<GameplayTag> removed) where T : IReadOnlyGameplayTagContainer
@@ -407,54 +301,42 @@ namespace BandoWare.GameplayTags
             removed.Add(GameplayTagManager.GetDefinitionFromRuntimeIndex(otherContainerTagIndices[otherIndex]).Tag);
       }
 
-      /// <summary>
-      /// Gets an enumerator for the explicit tags in this container.
-      /// </summary>
       public GameplayTagEnumerator GetExplicitTags()
       {
          return new GameplayTagEnumerator(m_Indices.Explicit);
       }
 
-      /// <summary>
-      /// Gets an enumerator for all tags in this container.
-      /// </summary>
       public GameplayTagEnumerator GetTags()
       {
          return new GameplayTagEnumerator(m_Indices.Implicit);
       }
 
-      /// <inheritdoc />
       public void GetParentTags(GameplayTag tag, List<GameplayTag> parentTags)
       {
          GameplayTagContainerUtility.GetParentTags(m_Indices.Implicit, tag, parentTags);
       }
 
-      /// <inheritdoc />
       public void GetChildTags(GameplayTag tag, List<GameplayTag> childTags)
       {
          GameplayTagContainerUtility.GetChildTags(m_Indices.Implicit, tag, childTags);
       }
 
-      /// <inheritdoc />
       public void GetExplicitParentTags(GameplayTag tag, List<GameplayTag> parentTags)
       {
          GameplayTagContainerUtility.GetParentTags(m_Indices.Explicit, tag, parentTags);
       }
 
-      /// <inheritdoc />
       public void GetExplicitChildTags(GameplayTag tag, List<GameplayTag> childTags)
       {
          GameplayTagContainerUtility.GetChildTags(m_Indices.Explicit, tag, childTags);
       }
 
-      /// <inheritdoc />
       public void Clear()
       {
          m_Indices.Clear();
          m_SerializedExplicitTags?.Clear();
       }
 
-      /// <inheritdoc />
       public void AddTag(GameplayTag tag)
       {
          tag.ValidateIsValid();
@@ -468,14 +350,12 @@ namespace BandoWare.GameplayTags
          AddImplicitTagsFor(tag);
       }
 
-      /// <inheritdoc />
       public void AddTags<T>(in T container) where T : IReadOnlyGameplayTagContainer
       {
          foreach (GameplayTag tag in container.GetExplicitTags())
             AddTag(tag);
       }
 
-      /// <inheritdoc />
       public void RemoveTag(GameplayTag tag)
       {
          tag.ValidateIsValid();
@@ -494,7 +374,6 @@ namespace BandoWare.GameplayTags
          FillImplictTags();
       }
 
-      /// <inheritdoc />
       public void RemoveTags<T>(in T other)
          where T : IReadOnlyGameplayTagContainer
       {

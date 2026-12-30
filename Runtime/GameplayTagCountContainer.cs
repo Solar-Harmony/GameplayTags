@@ -41,47 +41,20 @@ namespace BandoWare.GameplayTags
 
    public interface IReadOnlyGameplayTagCountContainer : IReadOnlyGameplayTagContainer
    {
-      /// <summary>
-      /// Gets the count of a specific tag (the number of times it has been explicitly added).
-      /// </summary>
       public int GetExplicitTagCount(GameplayTag tag);
-      /// <summary>
-      /// Gets the count of a specific tag.
-      /// </summary>
       public int GetTagCount(GameplayTag tag);
    }
 
    public interface IGameplayTagCountContainer : IGameplayTagContainer, IReadOnlyGameplayTagCountContainer
    {
-      /// <summary>
-      /// Event that is called when the count of any tag changes.
-      /// </summary>
       public event OnTagCountChangedDelegate OnAnyTagCountChange;
 
-      /// <summary>
-      /// Eve that is called when any tag is added or removed.
-      /// </summary>
       public event OnTagCountChangedDelegate OnAnyTagNewOrRemove;
 
-      /// <summary>
-      /// Registers a callback for a tag event.
-      /// </summary>
-      /// <param name="callback">The callback to register.</param>
-      /// <param name="tag">The gameplay tag.</param>
-      /// <param name="eventType">The type of event.</param>
       public void RegisterTagEventCallback(GameplayTag tag, GameplayTagEventType eventType, OnTagCountChangedDelegate callback);
 
-      /// <summary>
-      /// Removes a callback for a tag event.
-      /// </summary>
-      /// <param name="callback">The callback to remove.</param>
-      /// <param name="tag">The gameplay tag.</param>
-      /// <param name="eventType">The type of event.</param>
       public void RemoveTagEventCallback(GameplayTag tag, GameplayTagEventType eventType, OnTagCountChangedDelegate callback);
 
-      /// <summary>
-      /// Removes all callbacks for tag events.
-      /// </summary>
       public void RemoveAllTagEventCallbacks();
    }
 
@@ -89,16 +62,12 @@ namespace BandoWare.GameplayTags
    [DebuggerTypeProxy(typeof(GameplayTagContainerDebugView))]
    public class GameplayTagCountContainer : IGameplayTagCountContainer
    {
-      /// <inheritdoc />
       public bool IsEmpty => m_Indices.IsEmpty;
 
-      /// <inheritdoc />
       public int ExplicitTagCount => m_Indices.ExplicitTagCount;
 
-      /// <inheritdoc />
       public int TagCount => m_Indices.TagCount;
 
-      /// <inheritdoc />
       public GameplayTagContainerIndices Indices => m_Indices;
 
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
@@ -112,43 +81,36 @@ namespace BandoWare.GameplayTags
       private Dictionary<GameplayTag, int> m_ExplicitTagCountMap = new();
       private GameplayTagContainerIndices m_Indices = GameplayTagContainerIndices.Create();
 
-      /// <inheritdoc />
       public GameplayTagEnumerator GetExplicitTags()
       {
          return new GameplayTagEnumerator(m_Indices.Explicit);
       }
 
-      /// <inheritdoc />
       public GameplayTagEnumerator GetTags()
       {
          return new GameplayTagEnumerator(m_Indices.Implicit);
       }
 
-      /// <inheritdoc />
       public void GetParentTags(GameplayTag tag, List<GameplayTag> parentTags)
       {
          GameplayTagContainerUtility.GetParentTags(m_Indices.Implicit, tag, parentTags);
       }
 
-      /// <inheritdoc />
       public void GetChildTags(GameplayTag tag, List<GameplayTag> childTags)
       {
          GameplayTagContainerUtility.GetChildTags(m_Indices.Implicit, tag, childTags);
       }
 
-      /// <inheritdoc />
       public void GetExplicitParentTags(GameplayTag tag, List<GameplayTag> parentTags)
       {
          GameplayTagContainerUtility.GetParentTags(m_Indices.Explicit, tag, parentTags);
       }
 
-      /// <inheritdoc />
       public void GetExplicitChildTags(GameplayTag tag, List<GameplayTag> childTags)
       {
          GameplayTagContainerUtility.GetChildTags(m_Indices.Explicit, tag, childTags);
       }
 
-      /// <inheritdoc />
       public int GetTagCount(GameplayTag tag)
       {
          tag.ValidateIsValid();
@@ -157,7 +119,6 @@ namespace BandoWare.GameplayTags
          return count;
       }
 
-      /// <inheritdoc />
       public int GetExplicitTagCount(GameplayTag tag)
       {
          tag.ValidateIsValid();
@@ -166,7 +127,6 @@ namespace BandoWare.GameplayTags
          return count;
       }
 
-      /// <inheritdoc />
       public void RegisterTagEventCallback(GameplayTag tag, GameplayTagEventType eventType, OnTagCountChangedDelegate callback)
       {
          tag.ValidateIsValid();
@@ -176,7 +136,6 @@ namespace BandoWare.GameplayTags
          m_TagDelegateInfoMap[tag] = delegateInfo;
       }
 
-      /// <inheritdoc />
       public void RemoveTagEventCallback(GameplayTag tag, GameplayTagEventType eventType, OnTagCountChangedDelegate callback)
       {
          tag.ValidateIsValid();
@@ -188,7 +147,6 @@ namespace BandoWare.GameplayTags
          }
       }
 
-      /// <inheritdoc />
       public void RemoveAllTagEventCallbacks()
       {
          m_TagDelegateInfoMap.Clear();
@@ -208,7 +166,6 @@ namespace BandoWare.GameplayTags
          throw new ArgumentException(nameof(eventType));
       }
 
-      /// <inheritdoc />
       public void AddTag(GameplayTag tag)
       {
          tag.ValidateIsValid();
@@ -222,7 +179,6 @@ namespace BandoWare.GameplayTags
          }
       }
 
-      /// <inheritdoc />
       public void AddTags<T>(in T other) where T : IReadOnlyGameplayTagContainer
       {
          using (ListPool<DeferredTagChangedDelegate>.Get(out List<DeferredTagChangedDelegate> delegates))
@@ -272,7 +228,6 @@ namespace BandoWare.GameplayTags
          }
       }
 
-      /// <inheritdoc />
       public void RemoveTag(GameplayTag tag)
       {
          tag.ValidateIsValid();
@@ -286,7 +241,6 @@ namespace BandoWare.GameplayTags
          }
       }
 
-      /// <inheritdoc />
       public void RemoveTags<T>(in T other) where T : IReadOnlyGameplayTagContainer
       {
          using (ListPool<DeferredTagChangedDelegate>.Get(out List<DeferredTagChangedDelegate> tagChangeDelegates))
@@ -355,7 +309,6 @@ namespace BandoWare.GameplayTags
          }
       }
 
-      /// <inheritdoc />
       public void Clear()
       {
          using (ListPool<DeferredTagChangedDelegate>.Get(out List<DeferredTagChangedDelegate> tagChangeDelegates))

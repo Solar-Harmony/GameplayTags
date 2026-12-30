@@ -21,7 +21,7 @@ namespace BandoWare.GameplayTags
 
       /// <summary>
       /// The parent tags of this tag. If this tag is "A.B.C", the parent tags
-      /// will be ["A", "A.B", "A.B.C"]
+      /// will be ["A", "A.B"]
       /// </summary>
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
       public ReadOnlySpan<GameplayTag> ParentTags => new(m_ParentTags);
@@ -46,14 +46,8 @@ namespace BandoWare.GameplayTags
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
       public string TagName { get; }
 
-      /// <summary>
-      /// The description of the tag. This is to provide more information about the tag during development.
-      /// </summary>
       public string Description { get; internal set; }
 
-      /// <summary>
-      /// The flags of the tag.
-      /// </summary>
       public GameplayTagFlags Flags { get; }
 
       /// <summary>
@@ -62,9 +56,6 @@ namespace BandoWare.GameplayTags
       [DebuggerBrowsable(DebuggerBrowsableState.Never)]
       public string Label { get; }
 
-      /// <summary>
-      /// The hierarchy level of the tag. This is the number of parent tags.
-      /// </summary>
       public int HierarchyLevel { get; }
       public int RuntimeIndex { get; internal set; }
       public GameplayTagDefinition ParentTagDefinition { get; private set; }
@@ -77,9 +68,6 @@ namespace BandoWare.GameplayTags
       private List<IGameplayTagSource> m_Sources = new();
       private int m_NameHash;
 
-      /// <summary>
-      /// Default constructor to create a "None" tag definition.
-      /// </summary>
       private GameplayTagDefinition()
       {
          TagName = "<None>";
@@ -113,10 +101,6 @@ namespace BandoWare.GameplayTags
          return invalidDefinition;
       }
 
-      /// <summary>
-      /// Returns true if this tag is a child of the given tag.
-      /// </summary>
-      /// <param name="tag">The tag to check if this tag is a child of.</param>
       public bool IsChildOf(GameplayTag tag)
       {
          if (RuntimeIndex <= tag.RuntimeIndex)
@@ -134,10 +118,6 @@ namespace BandoWare.GameplayTags
          return false;
       }
 
-      /// <summary>
-      /// Returns true if this tag is a parent of the given tag.
-      /// </summary>
-      /// <param name="tag">The tag to check if this tag is a parent of.</param>
       public bool IsParentOf(GameplayTag tag)
       {
          if (RuntimeIndex >= tag.RuntimeIndex)
