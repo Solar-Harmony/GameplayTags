@@ -1,3 +1,4 @@
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -38,10 +39,11 @@ namespace BandoWare.GameplayTags.Editor
 
          if (EditorGUI.DropdownButton(position, s_TempContent, FocusType.Keyboard))
          {
+            TagFilterAttribute tagFilter = fieldInfo?.GetCustomAttribute<TagFilterAttribute>();
             GameplayTagTreeView tagTreeView = new(new TreeViewState<int>(), property, static () =>
             {
                EditorWindow.GetWindow<PopupWindow>().Close();
-            });
+            }, tagFilter);
             tagTreeView.ShowPopupWindow(position, 280f);
          }
 

@@ -1,3 +1,4 @@
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -87,7 +88,8 @@ namespace BandoWare.GameplayTags.Editor
          {
             if (GUI.Button(editButtonRect, s_EditTagsContent))
             {
-               GameplayTagContainerTreeView tagTreeView = new(new TreeViewState<int>(), explicitTagsProperty);
+               TagFilterAttribute tagFilter = fieldInfo?.GetCustomAttribute<TagFilterAttribute>();
+               GameplayTagContainerTreeView tagTreeView = new(new TreeViewState<int>(), explicitTagsProperty, tagFilter);
                Rect activatorRect = editButtonRect;
                activatorRect.width = position.width;
                tagTreeView.ShowPopupWindow(activatorRect, 280f);

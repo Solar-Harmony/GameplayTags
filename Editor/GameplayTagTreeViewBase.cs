@@ -20,8 +20,8 @@ namespace BandoWare.GameplayTags.Editor
 
       private GameplayTag m_Tag;
 
-      public GameplayTagTreeViewItem(int id, GameplayTag tag)
-         : base(id, tag.HierarchyLevel, tag.Label)
+      public GameplayTagTreeViewItem(int id, GameplayTag tag, int depth = -1, string displayName = null)
+         : base(id, depth >= 0 ? depth : tag.HierarchyLevel, displayName ?? tag.Label)
       {
          m_Tag = tag;
 
@@ -74,10 +74,12 @@ namespace BandoWare.GameplayTags.Editor
       private bool m_IsEmpty;
       private AddNewTagPanel m_AddNewTagPanel;
       private DeleteTagPanel m_DeleteTagPanel;
+      private TagFilterAttribute m_TagFilter;
 
-      public GameplayTagTreeViewBase(TreeViewState<int> treeViewState)
+      public GameplayTagTreeViewBase(TreeViewState<int> treeViewState, TagFilterAttribute tagFilter = null)
          : base(treeViewState)
       {
+         m_TagFilter = tagFilter;
          m_SearchField = new SearchField();
          showAlternatingRowBackgrounds = true;
          rowHeight = 24;
@@ -294,13 +296,32 @@ namespace BandoWare.GameplayTags.Editor
          m_IsEmpty = true;
 
          List<TreeViewItem<int>> items = new();
+         bool hasFilter = m_TagFilter != null && m_TagFilter.GetFilters().Length > 0;
 
          foreach (GameplayTag tag in GameplayTagManager.GetAllTags())
          {
             if (tag.Name.StartsWith("Test.") || tag.Name.Equals("Test"))
                continue;
 
-            items.Add(new GameplayTagTreeViewItem(tag.RuntimeIndex, tag));
+            if (m_TagFilter != null && !m_TagFilter.Matches(tag))
+               continue;
+
+            int depth = 0;
+            if (hasFilter)
+            {
+               foreach (GameplayTag parentTag in tag.ParentTags)
+               {
+                  if (m_TagFilter.Matches(parentTag))
+                     depth++;
+               }
+            }
+            else
+            {
+               depth = tag.HierarchyLevel;
+            }
+
+            string displayName = hasFilter ? tag.Name : null;
+            items.Add(new GameplayTagTreeViewItem(tag.RuntimeIndex, tag, depth, displayName));
             m_IsEmpty = false;
          }
 
